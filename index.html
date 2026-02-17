@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analisi Investimenti: Bagno a Ripoli (FI) 2024</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+
+    <!-- Chosen Palette: Tuscan Warmth (Neutrals, Terracotta, Olive) -->
+    <!-- Application Structure Plan: 
+         1. Executive Summary: High-level KPIs and specific focus on the "Studio + Hot Tub" asset.
+         2. Market Dynamics: Seasonality and demand analysis.
+         3. Competitor Landscape: Highlighting the lack of premium amenities like hot tubs in the area.
+         4. Investment Strategy: Tailored action plan for a 2-guest romantic getaway property.
+    -->
+    <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'tuscan-bg': '#fdfbf7',
+                        'tuscan-stone': '#eaddcf',
+                        'tuscan-olive': '#556b2f',
+                        'tuscan-terra': '#c04000',
+                        'tuscan-dark': '#2c2c2c',
+                        'tuscan-light-olive': '#8f9e79'
+                    },
+                    fontFamily: {
+                        'serif': ['"Playfair Display"', 'serif'],
+                        'sans': ['"Lato"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #fdfbf7;
+            color: #2c2c2c;
+        }
+        .chart-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px; /* Constraints chart width */
+            height: 350px;
+            max-height: 400px;
+            margin: 0 auto;
+        }
+        .nav-active {
+            border-bottom: 2px solid #c04000;
+            color: #c04000;
+            font-weight: 700;
+        }
+        .card-hover:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+        /* Custom scrollbar for clean look */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cba587; 
+            border-radius: 4px;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased flex flex-col min-h-screen">
+
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16">
+                <div class="flex items-center">
+                    <span class="font-serif text-2xl font-bold text-tuscan-olive tracking-wide">Investi<span class="text-tuscan-terra">Toscana</span></span>
+                    <span class="ml-4 text-sm text-gray-500 border-l pl-4 border-gray-300 hidden md:block">Focus: Bilocale con Spa</span>
+                </div>
+                <div class="hidden md:flex space-x-8 items-center">
+                    <button onclick="navigate('dashboard')" id="nav-dashboard" class="nav-btn nav-active px-3 py-2 text-sm font-medium transition-colors hover:text-tuscan-terra">Dashboard</button>
+                    <button onclick="navigate('demand')" id="nav-demand" class="nav-btn px-3 py-2 text-sm font-medium transition-colors hover:text-tuscan-terra">Domanda & Trend</button>
+                    <button onclick="navigate('competition')" id="nav-competition" class="nav-btn px-3 py-2 text-sm font-medium transition-colors hover:text-tuscan-terra">Competitor</button>
+                    <button onclick="navigate('strategy')" id="nav-strategy" class="nav-btn px-3 py-2 text-sm font-medium transition-colors hover:text-tuscan-terra">Strategia & Piano</button>
+                </div>
+                <!-- Mobile menu button placeholder -->
+                <div class="md:hidden flex items-center">
+                    <button onclick="toggleMobileMenu()" class="text-gray-600 hover:text-tuscan-terra focus:outline-none">
+                        ☰
+                    </button>
+                </div>
+            </div>
+        </div>
+        <!-- Mobile Menu -->
+        <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-gray-100">
+            <button onclick="navigate('dashboard'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 hover:bg-tuscan-stone">Dashboard</button>
+            <button onclick="navigate('demand'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 hover:bg-tuscan-stone">Domanda & Trend</button>
+            <button onclick="navigate('competition'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 hover:bg-tuscan-stone">Competitor</button>
+            <button onclick="navigate('strategy'); toggleMobileMenu()" class="block w-full text-left px-4 py-3 hover:bg-tuscan-stone">Strategia & Piano</button>
+        </div>
+    </nav>
+
+    <!-- Main Content Area -->
+    <main class="flex-grow max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 w-full">
+
+        <!-- SECTION 1: DASHBOARD (Executive Summary) -->
+        <section id="dashboard" class="space-y-8 fade-in">
+            <header class="text-center mb-10">
+                <h1 class="text-4xl font-serif font-bold text-tuscan-dark mb-3">Analisi di Mercato: Bagno a Ripoli</h1>
+                <p class="text-lg text-gray-600 max-w-3xl mx-auto">
+                    Focus Strategico: <strong>Bilocale con Giardino e Jacuzzi</strong>.<br>
+                    L'asset si posiziona nel segmento "Micro-Luxury" per coppie, sfruttando la vasca riscaldata per destagionalizzare.
+                </p>
+            </header>
+
+            <!-- KPIs -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-tuscan-olive card-hover">
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Occupazione Potenziale</p>
+                    <p class="text-3xl font-bold text-tuscan-dark mt-2">75%</p>
+                    <p class="text-xs text-green-600 mt-1">Superiore alla media grazie alla Spa</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-tuscan-terra card-hover">
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">ADR Target</p>
+                    <p class="text-3xl font-bold text-tuscan-dark mt-2">160€</p>
+                    <p class="text-xs text-gray-500 mt-1">Premium price per la Jacuzzi</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-tuscan-light-olive card-hover">
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">RevPAR Mensile Stimato</p>
+                    <p class="text-3xl font-bold text-tuscan-dark mt-2">3.600€</p>
+                    <p class="text-xs text-gray-500 mt-1">Alta redditività su 2 pax</p>
+                </div>
+                <div class="bg-white p-6 rounded-lg shadow-sm border-l-4 border-purple-800 card-hover">
+                    <p class="text-sm font-bold text-gray-500 uppercase tracking-wider">Fattore "Wow"</p>
+                    <p class="text-3xl font-bold text-tuscan-dark mt-2">A++</p>
+                    <p class="text-xs text-gray-500 mt-1">Vasca riscaldata = Unicità</p>
+                </div>
+            </div>
+
+            <!-- Intro Text Block -->
+            <div class="bg-white rounded-lg shadow p-8 border border-tuscan-stone">
+                <h2 class="text-2xl font-serif text-tuscan-dark mb-4">Sintesi Strategica per il Tuo Immobile</h2>
+                <div class="prose max-w-none text-gray-700">
+                    <p class="mb-4">
+                        Inserire una <strong>vasca idromassaggio riscaldabile</strong> nel giardino di un bilocale a Ponte a Ema cambia radicalmente le regole del gioco. Normalmente, i bilocali competono sul prezzo. Il tuo immobile, invece, competerà sull'<strong>esperienza</strong>.
+                    </p>
+                    <p>
+                        Il target ideale non è la famiglia (che cerca spazio), ma la <strong>coppia altospendente</strong> in cerca di privacy, romanticismo e relax dopo una giornata agli Uffizi. La vasca riscaldata è un asset strategico fondamentale per l'<strong>inverno e le mezze stagioni</strong>: permette di vendere notti a novembre o febbraio a prezzi molto più alti della media, offrendo un'esperienza "termale" privata.
+                    </p>
+                </div>
+                <div class="mt-6 text-center">
+                    <button onclick="navigate('strategy')" class="bg-tuscan-terra text-white px-6 py-3 rounded-full font-bold shadow hover:bg-orange-700 transition duration-300">
+                        Vai al Piano d'Azione "Romantico" →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 2: DEMAND & TRENDS -->
+        <section id="demand" class="space-y-8 hidden fade-in">
+            <div class="border-b border-gray-200 pb-4">
+                <h2 class="text-3xl font-serif text-tuscan-dark">Analisi della Domanda Turistica</h2>
+                <p class="mt-2 text-gray-600">Comprendere chi visita la zona e quando, per ottimizzare il calendario e le tariffe.</p>
+            </div>
+
+            <!-- Seasonality Chart -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                <div class="lg:col-span-2 bg-white p-6 rounded-lg shadow">
+                    <h3 class="text-lg font-bold text-gray-800 mb-4">Stagionalità: Arrivi e Prezzi (ADR)</h3>
+                    <div class="chart-container">
+                        <canvas id="seasonalityChart"></canvas>
+                    </div>
+                    <p class="text-sm text-gray-500 mt-4 italic">
+                        Nota: Con la vasca riscaldata, puoi appiattire la curva bassa (Nov-Feb), mantenendo prezzi più alti della linea rossa tratteggiata.
+                    </p>
+                </div>
+
+                <!-- Origin Data -->
+                <div class="space-y-6">
+                    <div class="bg-white p-6 rounded-lg shadow h-full flex flex-col justify-center">
+                        <h3 class="text-lg font-bold text-gray-800 mb-4 text-center">Provenienza Ospiti</h3>
+                        <div class="chart-container" style="height: 250px;">
+                            <canvas id="originChart"></canvas>
+                        </div>
+                        <div class="mt-4 space-y-2">
+                            <div class="flex justify-between text-sm"><span>🇺🇸 USA (Coppie Honeymoon)</span> <span class="font-bold">40%</span></div>
+                            <div class="flex justify-between text-sm"><span>🇮🇹 Italia (Weekend Romantici)</span> <span class="font-bold">30%</span></div>
+                            <div class="flex justify-between text-sm"><span>🇪🇺 Nord Europa</span> <span class="font-bold">20%</span></div>
+                            <div class="flex justify-between text-sm"><span>🌏 Altro</span> <span class="font-bold">10%</span></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Trends & Motivations Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="bg-tuscan-bg p-6 rounded-lg border border-tuscan-stone">
+                    <h3 class="text-xl font-serif text-tuscan-terra mb-3">Motivazioni Target (Coppie)</h3>
+                    <ul class="space-y-3">
+                        <li class="flex items-start"><span class="text-tuscan-olive mr-2">●</span> <strong>Privacy & Wellness:</strong> Cercano la spa privata per non condividerla con altri ospiti (hotel).</li>
+                        <li class="flex items-start"><span class="text-tuscan-olive mr-2">●</span> <strong>Prossimità a Firenze:</strong> Vogliono visitare la città ma dormire nel silenzio.</li>
+                        <li class="flex items-start"><span class="text-tuscan-olive mr-2">●</span> <strong>Esperienza Esclusiva:</strong> Sono disposti a pagare un extra per l'idromassaggio sotto le stelle.</li>
+                    </ul>
+                </div>
+                <div class="bg-tuscan-bg p-6 rounded-lg border border-tuscan-stone">
+                    <h3 class="text-xl font-serif text-tuscan-terra mb-3">Canali di Prenotazione Strategici</h3>
+                    <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                        <div class="bg-blue-600 h-4 rounded-full" style="width: 45%"></div>
+                    </div>
+                    <p class="text-sm mb-2"><span class="font-bold text-blue-600">Booking.com (45%)</span>: Fondamentale, ma servono foto "wow" della vasca.</p>
+                    
+                    <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                        <div class="bg-red-500 h-4 rounded-full" style="width: 45%"></div>
+                    </div>
+                    <p class="text-sm mb-2"><span class="font-bold text-red-500">Airbnb (45%)</span>: La categoria "Idromassaggio" spinge fortissimo qui.</p>
+                    
+                    <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                        <div class="bg-purple-600 h-4 rounded-full" style="width: 10%"></div>
+                    </div>
+                    <p class="text-sm"><span class="font-bold text-purple-600">Instagram/Social (10%)</span>: Visual marketing della vasca.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 3: COMPETITION & PRICING -->
+        <section id="competition" class="space-y-8 hidden fade-in">
+            <div class="border-b border-gray-200 pb-4">
+                <h2 class="text-3xl font-serif text-tuscan-dark">Analisi Competitor e Offerta</h2>
+                <p class="mt-2 text-gray-600">Il tuo vantaggio competitivo rispetto al mercato standard.</p>
+            </div>
+
+            <!-- Property Types Comparison -->
+            <div class="bg-white p-6 rounded-lg shadow">
+                <h3 class="text-lg font-bold text-gray-800 mb-6 text-center">Confronto ADR: Il "Premio Idromassaggio"</h3>
+                <div class="chart-container">
+                    <canvas id="propertyTypeChart"></canvas>
+                </div>
+                <div class="text-center mt-6 text-sm text-gray-600">
+                    <p>Il grafico mostra come un Bilocale con Spa (Tu) possa avvicinarsi ai ricavi di un Trilocale standard pur ospitando meno persone, grazie a un ADR molto più alto.</p>
+                </div>
+            </div>
+
+            <!-- SWOT Analysis -->
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Strengths -->
+                <div class="bg-green-50 p-6 rounded-lg border-l-4 border-green-500">
+                    <h3 class="font-bold text-green-800 text-lg mb-3">Il Tuo Vantaggio Competitivo</h3>
+                    <ul class="space-y-2 text-green-900">
+                        <li>✓ <strong>Destagionalizzazione:</strong> La vasca riscaldata vende anche a Gennaio.</li>
+                        <li>✓ <strong>Target Mirato:</strong> Le coppie sporcano meno, fanno meno rumore e spendono di più.</li>
+                        <li>✓ <strong>Unicità:</strong> Pochissimi bilocali a Ponte a Ema hanno giardino privato + spa.</li>
+                    </ul>
+                </div>
+                <!-- Weaknesses -->
+                <div class="bg-yellow-50 p-6 rounded-lg border-l-4 border-yellow-500">
+                    <h3 class="font-bold text-yellow-800 text-lg mb-3">Attenzione a...</h3>
+                    <ul class="space-y-2 text-yellow-900">
+                        <li>⚠ <strong>Costi Energetici:</strong> La vasca riscaldata consuma; calcola bene i costi in bolletta.</li>
+                        <li>⚠ <strong>Manutenzione:</strong> L'acqua deve essere sempre cristallina; richiede gestione frequente.</li>
+                        <li>⚠ <strong>Privacy:</strong> Assicurati che il giardino sia ben schermato da siepi/muri.</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECTION 4: STRATEGY & ROI -->
+        <section id="strategy" class="space-y-8 hidden fade-in">
+            <div class="border-b border-gray-200 pb-4">
+                <h2 class="text-3xl font-serif text-tuscan-dark">Piano Strategico d'Azione</h2>
+                <p class="mt-2 text-gray-600">Come massimizzare i profitti del tuo bilocale con spa.</p>
+            </div>
+
+            <!-- Action Plan & Calendar -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <!-- Strategic Moves -->
+                <div>
+                    <h3 class="text-xl font-bold text-tuscan-dark mb-4">Strategia: "Fuga Romantica"</h3>
+                    <div class="space-y-4">
+                        <div class="flex">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-tuscan-terra text-white flex items-center justify-center font-bold">1</div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold">Marketing dell'Esperienza</h4>
+                                <p class="text-gray-600 text-sm">Le foto devono focalizzarsi sull'emozione: due calici di vino a bordo vasca, vapore che sale dall'acqua, luci soffuse serali. Non vendi un posto letto, vendi un momento intimo.</p>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-tuscan-terra text-white flex items-center justify-center font-bold">2</div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold">Pricing Invernale Aggressivo</h4>
+                                <p class="text-gray-600 text-sm">Mentre gli altri abbassano i prezzi a novembre, tu mantienili più alti (es. 120-130€) promuovendo il pacchetto "Winter Wellness". La vasca calda d'inverno è un lusso accessibile molto richiesto.</p>
+                            </div>
+                        </div>
+                        <div class="flex">
+                            <div class="flex-shrink-0 h-10 w-10 rounded-full bg-tuscan-terra text-white flex items-center justify-center font-bold">3</div>
+                            <div class="ml-4">
+                                <h4 class="text-lg font-bold">Upselling & Servizi</h4>
+                                <p class="text-gray-600 text-sm">Offri extra a pagamento: "Kit Aperitivo Chianti" all'arrivo, accappatoi di lusso, o late check-out per godersi la vasca un'ultima volta al mattino.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Opportunity Calendar -->
+                <div class="bg-white p-6 rounded-lg shadow border border-gray-100">
+                    <h3 class="text-xl font-bold text-tuscan-dark mb-4">📅 Date Top per le Coppie (2025)</h3>
+                    <div class="space-y-3 text-sm overflow-y-auto max-h-80 custom-scrollbar pr-2">
+                        <div class="p-3 bg-red-50 border-l-4 border-red-400">
+                            <span class="font-bold text-red-800">14 Febbraio - San Valentino</span>
+                            <p class="text-gray-700">Must assoluto. Pacchetto min 2 notti a prezzo maggiorato.</p>
+                        </div>
+                        <div class="p-3 bg-pink-50 border-l-4 border-pink-400">
+                            <span class="font-bold text-pink-800">Aprile/Maggio (Ponti)</span>
+                            <p class="text-gray-700">Primavera Toscana. Le coppie italiane si muovono per i weekend lunghi.</p>
+                        </div>
+                        <div class="p-3 bg-yellow-50 border-l-4 border-yellow-400">
+                            <span class="font-bold text-yellow-800">Estate (Giu-Set)</span>
+                            <p class="text-gray-700">Americani in luna di miele. Prenotano con largo anticipo e pagano tariffe alte.</p>
+                        </div>
+                        <div class="p-3 bg-blue-50 border-l-4 border-blue-400">
+                            <span class="font-bold text-blue-800">Capodanno</span>
+                            <p class="text-gray-700">La vasca riscaldata per festeggiare la mezzanotte è richiestissima.</p>
+                        </div>
+                        <div class="p-3 bg-gray-50 border-l-4 border-gray-400">
+                            <span class="font-bold text-gray-800">Novembre/Gennaio (Bassa Stagione)</span>
+                            <p class="text-gray-700">Il tuo "Oceano Blu": attira coppie locali (fiorentini o toscani) per staycation nel weekend.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="bg-tuscan-dark text-white py-8 mt-12">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="font-serif text-lg mb-2">InvestiToscana</p>
+            <p class="text-gray-400 text-sm">Analisi specifica per Bilocale con Idromassaggio.</p>
+            <p class="text-gray-500 text-xs mt-4">© 2024 Analisi Immobiliare Pro</p>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // State Management
+        let currentSection = 'dashboard';
+
+        // Navigation Logic
+        function navigate(sectionId) {
+            // Hide all sections
+            const sections = ['dashboard', 'demand', 'competition', 'strategy'];
+            sections.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+                document.getElementById(`nav-${id}`).classList.remove('nav-active');
+            });
+
+            // Show selected section
+            document.getElementById(sectionId).classList.remove('hidden');
+            
+            // Highlight nav button (desktop)
+            const navBtn = document.getElementById(`nav-${sectionId}`);
+            if(navBtn) navBtn.classList.add('nav-active');
+
+            // Scroll to top
+            window.scrollTo(0, 0);
+
+            // Trigger chart rendering if needed (Chart.js handles resizing well, but sometimes needs a nudge)
+            currentSection = sectionId;
+        }
+
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+        }
+
+        // --- CHART CONFIGURATIONS ---
+        
+        // Data for charts
+        const months = ['Gen', 'Feb', 'Mar', 'Apr', 'Mag', 'Giu', 'Lug', 'Ago', 'Set', 'Ott', 'Nov', 'Dic'];
+        
+        // 1. Seasonality Chart (Demand Section)
+        function initSeasonalityChart() {
+            const ctx = document.getElementById('seasonalityChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: months,
+                    datasets: [
+                        {
+                            label: 'Tasso di Occupazione (%)',
+                            data: [45, 50, 60, 75, 80, 85, 90, 92, 85, 70, 50, 65],
+                            borderColor: '#556b2f', // Olive
+                            backgroundColor: 'rgba(85, 107, 47, 0.1)',
+                            yAxisID: 'y',
+                            tension: 0.4,
+                            fill: true
+                        },
+                        {
+                            label: 'ADR (Prezzo Medio €)',
+                            data: [90, 95, 110, 140, 150, 160, 180, 200, 160, 130, 100, 120],
+                            borderColor: '#c04000', // Terracotta
+                            backgroundColor: 'rgba(192, 64, 0, 0.0)',
+                            yAxisID: 'y1',
+                            tension: 0.4,
+                            borderDash: [5, 5]
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: {
+                        mode: 'index',
+                        intersect: false,
+                    },
+                    plugins: {
+                        legend: { position: 'top' },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    if (context.parsed.y !== null) {
+                                        label += context.parsed.y + (context.datasetIndex === 0 ? '%' : '€');
+                                    }
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            type: 'linear',
+                            display: true,
+                            position: 'left',
+                            title: { display: true, text: 'Occupazione' },
+                            min: 0,
+                            max: 100
+                        },
+                        y1: {
+                            type: 'linear',
+                            display: true,
+                            position: 'right',
+                            title: { display: true, text: 'Prezzo (€)' },
+                            grid: { drawOnChartArea: false }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 2. Origin Chart (Demand Section)
+        function initOriginChart() {
+            const ctx = document.getElementById('originChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: ['USA (Honeymoon)', 'Italia (Weekend)', 'Nord Europa', 'Altri'],
+                    datasets: [{
+                        data: [40, 30, 20, 10],
+                        backgroundColor: [
+                            '#2c3e50', // Dark Blue (US)
+                            '#c04000', // Terra (IT)
+                            '#556b2f', // Olive (EU)
+                            '#eaddcf'  // Stone (Other)
+                        ],
+                        borderWidth: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { position: 'bottom' }
+                    }
+                }
+            });
+        }
+
+        // 3. Property Type Chart (Competition Section)
+        function initPropertyChart() {
+            const ctx = document.getElementById('propertyTypeChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: ['Bilocale Std', 'Bilocale con Spa (TU)', 'Trilocale', 'Villa'],
+                    datasets: [
+                        {
+                            label: 'ADR Medio (€)',
+                            data: [110, 160, 160, 450],
+                            backgroundColor: [
+                                '#eaddcf', // light
+                                '#c04000', // Highlight YOU
+                                '#eaddcf',
+                                '#eaddcf'
+                            ],
+                            yAxisID: 'y'
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        title: { display: true, text: 'Posizionamento di Prezzo (ADR)'}
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            position: 'left',
+                            title: { display: true, text: 'Prezzo per Notte (€)' }
+                        }
+                    }
+                }
+            });
+        }
+
+        // Initialization
+        window.onload = function() {
+            initSeasonalityChart();
+            initOriginChart();
+            initPropertyChart();
+        };
+
+    </script>
+</body>
+</html>
